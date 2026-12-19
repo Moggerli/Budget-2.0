@@ -1,0 +1,16 @@
+{
+  "name": "Budgetplanung",
+  "short_name": "Budget",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4e6d5",
+  "theme_color": "#f4e6d5",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
