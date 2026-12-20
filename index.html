@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4e6d5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Budgetplanung">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="512x512" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Budgetplanung</title>
+<style>
+:root{--paper:#f8eee2;--card:#fff8ef;--ink:#342b25;--muted:#81766d;--line:#c9b8a4;--sage:#81977d;--sage-dark:#687f65;--sage-pale:#e9eee2;--rust:#b65a3e;--pale:#eee0d0}
+*{box-sizing:border-box}html{min-height:100%;background:var(--paper)}body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-weight:400}
+.app{width:100%;max-width:700px;margin:auto;min-height:100vh;padding:env(safe-area-inset-top) 14px calc(94px + env(safe-area-inset-bottom));background-image:radial-gradient(#bba88d20 .65px,transparent .65px);background-size:7px 7px}
+header{height:auto;position:relative;margin:0 -2px 8px;overflow:hidden}header img{display:block;width:100%;height:auto;max-height:126px;object-fit:contain;object-position:center}
+.month{display:flex;align-items:center;justify-content:center;gap:16px;margin:0 0 12px}.month button{width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:var(--card);font-size:21px;color:var(--ink)}.month strong{min-width:145px;text-align:center;font-size:17px;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card,.savings,.panel{background:#fff8efdf;border:1.3px solid var(--line);border-radius:21px}.card{padding:0 8px 7px;min-width:0;overflow:hidden}
+.card h2,.slabel-script{font-family:"Snell Roundhand","Apple Chancery","Brush Script MT",cursive;font-weight:500;color:#40352e}.card h2{text-align:center;font-size:clamp(27px,7.2vw,34px);line-height:1.16;margin:0 -8px 5px;padding:6px 2px 4px;background:var(--sage-pale);border-radius:19px 19px 10px 10px}
+.donut{width:clamp(126px,36vw,150px);height:clamp(126px,36vw,150px);border-radius:50%;margin:7px auto 4px;background:conic-gradient(var(--sage) calc((100 - var(--pct))*1%),#e8e4d8 0);display:grid;place-items:center;position:relative}
+.donut:before{content:"";position:absolute;inset:13px;background:var(--card);border-radius:50%}.donut .inside{z-index:1;text-align:center;display:grid;gap:3px;max-width:100%;padding:0 4px}.donut .inside small{font-size:clamp(11px,3vw,13px);color:var(--muted)}.donut .inside strong{font-size:clamp(19px,5.2vw,25px);font-weight:650;white-space:nowrap;letter-spacing:-.5px}
+.total{text-align:center;font-size:13px;white-space:nowrap;margin:0 0 8px;display:grid;gap:1px}.total small{font-size:12px;color:var(--muted)}.total strong{font-size:21px;font-weight:600;color:var(--sage-dark)}
+.rows{border-top:1px solid #d3c4b2}.catrow{width:100%;display:flex;align-items:center;gap:6px;padding:6px 1px;border:0;border-bottom:1px solid #e1d5c8;background:transparent;text-align:left;font-size:clamp(11px,3.2vw,13px);color:var(--ink)}.sym{width:25px;height:25px;display:grid;place-items:center;flex:0 0 25px;color:#80512f}.sym svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.catname{flex:1;white-space:nowrap}.amount{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.slabel-script{font-size:22px;line-height:1.1;margin-bottom:2px}.savings{margin-top:9px;padding:9px 13px;display:flex;align-items:center;gap:11px;min-height:61px}.pig{width:34px;height:34px;display:grid;place-items:center;color:#80512f}.pig svg{width:32px;height:32px;display:block}.slabel{font-size:13px;color:var(--muted)}.svalue{font-size:22px;font-weight:600;margin-top:1px}.savings button{margin-left:auto;border:1px solid var(--line);border-radius:30px;background:var(--sage-pale);color:var(--sage-dark);padding:8px 12px;font-size:12px}
+.primary{width:100%;margin:9px 0 10px;border:0;border-radius:30px;background:var(--sage);color:#fffdf8;padding:12px;font-size:15px;font-weight:550;min-height:48px;box-shadow:0 1px 1px #52664c22}
+.panel{padding:15px;margin-top:12px}.panel h2{font-size:20px;font-weight:500;margin:0 0 10px}.view{display:none}.view.active{display:block}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(700px,100%);display:flex;justify-content:space-around;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#fbf2e8f5;border-top:1px solid var(--line);backdrop-filter:blur(12px);z-index:5;min-height:64px}
+nav button{border:0;background:none;color:#776d63;font-size:0;display:flex;align-items:center;justify-content:center;width:22%;height:42px;border-radius:24px}nav button b{font-size:21px;font-weight:400;display:flex;align-items:center;justify-content:center}nav button b svg{width:27px;height:27px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}nav button.active{color:var(--sage-dark);background:#e7eadb}
+.modalback{display:none;position:fixed;inset:0;background:#21180f77;align-items:flex-end;justify-content:center;z-index:10}.modalback.show{display:flex}.modal{background:#fff8ef;width:min(700px,100%);max-height:88vh;overflow:auto;border-radius:23px 23px 0 0;padding:19px 17px calc(20px + env(safe-area-inset-bottom))}.mhead{display:flex;justify-content:space-between;align-items:center}.mhead h2{font-weight:550;font-size:21px}.close{border:0;border-radius:50%;width:34px;height:34px;background:#e9eee2;font-size:20px}.field{display:grid;gap:6px;margin:11px 0}.field label{font-size:13px;color:var(--muted)}input,select{width:100%;padding:12px;border:1px solid #c9b8a4;border-radius:11px;background:#fffdf8;color:var(--ink);font:inherit}.actions{display:flex;gap:9px;margin-top:14px}.actions button{flex:1;border:1px solid var(--line);border-radius:25px;padding:12px;background:#f1e7dc}.actions .save{background:var(--sage);color:white;border-color:var(--sage)}.tx{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #ddcbb6;font-size:14px}.tx small{display:block;color:var(--muted);margin-top:3px}.tx .tx-actions{display:flex;gap:8px;align-items:center;white-space:nowrap}.tx button{border:0;background:none;color:var(--sage-dark);padding:0 0 0 5px}.muted{color:var(--muted);font-size:13px}.setting{padding:10px 0;border-bottom:1px solid #ddcbb6}
+@media(max-width:380px){.app{padding-left:10px;padding-right:10px}.donut{width:clamp(116px,34vw,132px);height:clamp(116px,34vw,132px)}.donut:before{inset:12px}.catrow{font-size:11px;padding:5px 1px}.sym{width:23px;flex-basis:23px}.card h2{font-size:27px}.total{font-size:11px}.savings button{padding:7px 9px}.amount{font-size:11px}}
+@media(max-height:760px) and (max-width:700px){header img{max-height:100px}.month{margin-bottom:7px}.donut{width:116px;height:116px;margin:4px auto}.donut:before{inset:12px}.catrow{padding-top:4px;padding-bottom:4px}.savings{min-height:52px;padding-top:6px;padding-bottom:6px}.primary{margin-top:6px;padding:9px;min-height:43px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><img src="header-art.png" alt="Budget mit schwarzer Katze"></header>
+<div class="month"><button id="prev">‹</button><strong id="monthLabel"></strong><button id="next">›</button></div>
+<section id="home" class="view active">
+<div class="grid" id="accounts"></div>
+<div class="savings"><div class="pig" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 10h18v3H9zM10 13c-1 2-2 4-2 7v9c0 2 2 3 4 3h12c2 0 4-1 4-3v-9c0-3-1-5-2-7"/><path d="M12 6h12v4H12z"/><ellipse cx="14" cy="25" rx="4" ry="2"/><path d="M10 25v3c0 1.2 8 1.2 8 0v-3"/><ellipse cx="24" cy="22" rx="4" ry="2"/><path d="M20 22v7c0 1.2 8 1.2 8 0v-7m-8 3c0 1.2 8 1.2 8 0m-8 3c0 1.2 8 1.2 8 0"/></svg></div><div><div class="slabel-script">Sparkonto</div><div class="svalue" id="savingValue">0.–</div></div><button id="editSavings">Anpassen</button></div>
+<button class="primary" id="add">＋ Buchung erfassen</button>
+</section>
+<section id="analysis" class="view"><div class="panel"><h2>Monatsauswertung</h2><div id="analysisContent"></div></div></section>
+<section id="history" class="view"><div class="panel"><h2>Buchungsverlauf</h2><div id="historyContent"></div></div></section>
+<section id="settings" class="view"><div class="panel"><h2>Budget einstellen</h2><div id="settingsContent"></div></div></section>
+</div>
+<nav>
+<button class="active" data-view="home" aria-label="Übersicht"><b><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5.5 10v10h13V10M9.5 20v-6h5v6"/></svg></b></button>
+<button data-view="analysis" aria-label="Auswertung"><b><svg viewBox="0 0 24 24"><path d="M4 20V12h4v8M10 20V7h4v13M16 20V3h4v17"/></svg></b></button>
+<button data-view="history" aria-label="Verlauf"><b><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg></b></button>
+<button data-view="settings" aria-label="Einstellungen"><b><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="#fbf0e2"/><circle cx="15" cy="12" r="2" fill="#fbf0e2"/><circle cx="7" cy="18" r="2" fill="#fbf0e2"/></svg></b></button>
+</nav>
+<div class="modalback" id="modal"><div class="modal"><div class="mhead"><h2 id="modalTitle">Buchung erfassen</h2><button class="close" id="close">×</button></div><div id="modalBody"></div></div></div>
+<script>
+const defaults={
+ Familie:{budget:2500,cats:["Lebensmittel","Haushalt","Kinder","Freizeit","Sonstiges"],icons:["basket","bottle","child","star","dots"],tone:"#81977d"},
+ Ich:{budget:1000,cats:["Essen","Kosmetik","Kleidung","Freizeit","Sonstiges"],icons:["basket","bottle","hanger","star","dots"],tone:"#81977d"}
+};
+const key="budgetplanung-v1";
+let data=JSON.parse(localStorage.getItem(key)||"null")||{accounts:structuredClone(defaults),savings:0,tx:[]};
+let shown=new Date();shown.setDate(1);let activeAccount="Familie",activeCategory="Lebensmittel";
+const $=id=>document.getElementById(id);
+const money=n=>"CHF "+Number(n||0).toLocaleString("de-CH",{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/\.00$/,".–");
+const displayMoney=n=>Number(n||0).toLocaleString("de-CH",{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/\.00$/,".–");
+function categoryIcon(category){
+ const common='stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+ const paths={
+ basket:'<path d="M3 10h18l-2 11H5L3 10Z"/><path d="m7 10 5-7 5 7M8 13v5m4-5v5m4-5v5"/>',
+ bottle:'<path d="M9 3h6v4l2 3v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V10l2-3V3Z"/><path d="M9 7h6M7 12h10"/>',
+ child:'<circle cx="12" cy="12" r="8.5"/><path d="M8 10h.1m7.8 0h.1M9 15c2 2 4 2 6 0M4.5 6 7 4m12.5 2L17 4"/>',
+ hanger:'<path d="M12 5a2.5 2.5 0 1 1 2.5 2.5c-1 0-1.5.6-1.5 1.5v1"/><path d="m3 18 9-7 9 7a1.5 1.5 0 0 1-1 2.5H4A1.5 1.5 0 0 1 3 18Z"/>',
+ star:'<path d="m12 2.8 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9L12 2.8Z"/>',
+ dots:'<circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/>'
+ };
+ const key=/Lebensmittel|Essen/i.test(category)?'basket':/Haushalt|Kosmetik/i.test(category)?'bottle':/Kinder/i.test(category)?'child':/Kleidung/i.test(category)?'hanger':/Freizeit/i.test(category)?'star':'dots';
+ return `<svg viewBox="0 0 24 24" aria-hidden="true" ${common}>${paths[key]}</svg>`;
+}
+const ym=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+const monthTx=()=>data.tx.filter(t=>t.month===ym(shown));
+const spent=(account,category)=>monthTx().filter(t=>t.account===account&&t.category===category&&t.type==="expense").reduce((a,t)=>a+t.amount,0);
+const accountIncome=account=>monthTx().filter(t=>t.account===account&&t.type==="income").reduce((a,t)=>a+t.amount,0);
+function save(){localStorage.setItem(key,JSON.stringify(data));render()}
+function render(){
+ $("monthLabel").textContent=shown.toLocaleDateString("de-CH",{month:"long",year:"numeric"});
+ $("savingValue").textContent=displayMoney(data.savings);
+ $("accounts").innerHTML=Object.entries(data.accounts).map(([name,a])=>{
+ const used=monthTx().filter(t=>t.account===name&&t.type==="expense").reduce((s,t)=>s+t.amount,0),pct=a.budget?Math.min(100,used/a.budget*100):0;
+ const remaining=Math.max(0,a.budget-used+accountIncome(name));
+ return `<article class="card"><h2>${name}</h2><div class="donut" style="--pct:${pct};--tone:var(--sage)"><div class="inside"><small>Noch übrig</small><strong>${displayMoney(remaining)}</strong></div></div><div class="total"><small>Ausgegeben</small><strong>${displayMoney(used)}</strong><small>von ${displayMoney(a.budget)}</small></div><div class="rows">${a.cats.map(c=>`<button class="catrow" data-account="${name}" data-cat="${c}"><span class="sym">${categoryIcon(c)}</span><span class="catname">${c}</span><span class="amount">${displayMoney(spent(name,c))}</span></button>`).join("")}</div></article>`;
+ }).join("");
+ document.querySelectorAll(".catrow").forEach(b=>b.onclick=()=>openCategory(b.dataset.account,b.dataset.cat));
+ const tx=monthTx().slice().sort((a,b)=>b.date.localeCompare(a.date));
+ $("historyContent").innerHTML=tx.length?tx.map(txHtml).join(""):'<div class="muted">Noch keine Buchungen in diesem Monat.</div>';
+ bindTransactionActions();
+ const total=Object.keys(data.accounts).map(n=>({name:n,budget:data.accounts[n].budget,used:monthTx().filter(t=>t.account===n&&t.type==="expense").reduce((s,t)=>s+t.amount,0),income:accountIncome(n)}));
+ $("analysisContent").innerHTML=total.map(x=>`<div class="setting"><b>${x.name}</b><p>${money(x.used)} verbraucht von ${money(x.budget)} · ${money(x.income)} Einnahmen · ${money(Math.max(0,x.budget-x.used+x.income))} übrig</p></div>`).join("");
+ $("settingsContent").innerHTML=Object.entries(data.accounts).map(([n,a])=>`<div class="setting"><b>${n}</b><div class="field"><label>Monatsbudget in CHF</label><input type="number" min="0" step=".01" id="budget-${n}" value="${a.budget}"></div></div>`).join("")+`<div class="muted">Buchungen und Kontostände werden auf diesem Gerät im Browser gespeichert. Exportiere regelmässig eine Sicherung.</div><button class="primary" id="saveSettings">Budgets speichern</button><button class="primary" id="export">Daten exportieren</button><div class="field"><label>Sicherung wiederherstellen (JSON-Datei)</label><input type="file" id="import" accept="application/json"></div>`;
+ $("saveSettings").onclick=()=>{Object.keys(data.accounts).forEach(n=>data.accounts[n].budget=Math.max(0,Number($("budget-"+n).value)||0));save()};
+ $("export").onclick=exportData;$("import").onchange=importData;
+}
+function txHtml(t){return `<div class="tx"><div>${t.title||t.category}<small>${t.date} · ${t.account} · ${t.category}</small></div><div class="tx-actions"><span>${t.type==="income"?"+":"−"} ${money(t.amount)}</span><button data-edit="${t.id}" aria-label="Buchung bearbeiten">✎</button><button data-delete="${t.id}" aria-label="Buchung löschen">×</button></div></div>`}
+function openModal(title,content){$("modalTitle").textContent=title;$("modalBody").innerHTML=content;$("modal").classList.add("show")}
+function closeModal(){$("modal").classList.remove("show")}
+$("close").onclick=closeModal;$("modal").onclick=e=>{if(e.target===$("modal"))closeModal()};
+function openCategory(account,category){
+ activeAccount=account;activeCategory=category;
+ const items=monthTx().filter(t=>t.account===account&&t.category===category).sort((a,b)=>b.date.localeCompare(a.date));
+ openModal(account+" · "+category,`<div class="muted">Ausgaben in dieser Kategorie: <b>${money(spent(account,category))}</b></div>${items.length?items.map(txHtml).join(""):'<p class="muted">Noch keine Buchungen in dieser Kategorie.</p>'}<button class="primary" id="catAdd">＋ Buchung hinzufügen</button>`);
+ bindTransactionActions();$("catAdd").onclick=()=>openEntry(account,category);
+}
+function openEntry(account="Familie",category="Lebensmittel",editing=null){
+ const selectedAccount=editing?.account||account;
+ const incomeCats=["Lohn","Sonstige Einnahme"];
+ const cats=(editing?.type==="income")?incomeCats:data.accounts[selectedAccount].cats;
+ openModal(editing?"Buchung bearbeiten":"Buchung erfassen",`<div class="field"><label>Art</label><select id="type"><option value="expense" ${editing?.type==="expense"?"selected":""}>Ausgabe</option><option value="income" ${editing?.type==="income"?"selected":""}>Einnahme</option></select></div><div class="field"><label>Konto</label><select id="account">${Object.keys(data.accounts).map(n=>`<option ${n===selectedAccount?"selected":""}>${n}</option>`).join("")}</select></div><div class="field"><label>Kategorie</label><select id="category">${cats.map(c=>`<option ${c===(editing?.category||category)?"selected":""}>${c}</option>`).join("")}</select></div><div class="field"><label>Betrag in CHF</label><input id="amount" type="text" inputmode="decimal" value="${editing?String(editing.amount).replace(".",","):""}" placeholder="z. B. 42.50"></div><div class="field"><label>Beschreibung</label><input id="title" maxlength="70" value="${(editing?.title||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;")}" placeholder="z. B. Monatslohn"></div><div class="field"><label>Datum</label><input id="date" type="date" value="${editing?.date||new Date().toISOString().slice(0,10)}"></div><div class="actions"><button id="cancel">Abbrechen</button><button class="save" id="saveTx">Speichern</button></div>`);
+ $("cancel").onclick=closeModal;
+ const refreshCategories=()=>{
+   const opts=$("type").value==="income"?incomeCats:data.accounts[$("account").value].cats;
+   const previous=$("category").value;
+   $("category").innerHTML=opts.map(c=>`<option>${c}</option>`).join("");
+   if(opts.includes(previous))$("category").value=previous;
+ };
+ $("type").onchange=refreshCategories;
+ $("account").onchange=()=>{if($("type").value==="expense")refreshCategories()};
+ $("saveTx").onclick=()=>{
+   const amount=Number($("amount").value.trim().replace(/\\s/g,"").replace(",","."));
+   if(!(amount>0)){alert("Bitte einen gültigen Betrag eingeben.");return}
+   const date=$("date").value;
+   if(!date){alert("Bitte ein Datum wählen.");return}
+   const record={id:editing?editing.id:Date.now().toString(),type:$("type").value,account:$("account").value,category:$("category").value,amount,title:$("title").value.trim(),date,month:date.slice(0,7)};
+   if(editing){const i=data.tx.findIndex(t=>t.id===editing.id);if(i>=0)data.tx[i]=record}
+   else data.tx.push(record);
+   shown=new Date(date+"T12:00:00");closeModal();save();
+ };
+}
+function bindTransactionActions(){
+ document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>{if(confirm("Diese Buchung löschen?")){data.tx=data.tx.filter(t=>t.id!==b.dataset.delete);save();if($("modal").classList.contains("show"))openCategory(activeAccount,activeCategory)}});
+ document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editTransaction(b.dataset.edit));
+}
+function editTransaction(id){
+ const t=data.tx.find(x=>x.id===id);
+ if(!t)return;
+ openEntry(t.account,t.category,t);
+}
+
+$("add").onclick=()=>openEntry();
+$("prev").onclick=()=>{shown.setMonth(shown.getMonth()-1);render()};$("next").onclick=()=>{shown.setMonth(shown.getMonth()+1);render()};
+$("editSavings").onclick=()=>{openModal("Sparkonto",`<div class="field"><label>Aktueller Kontostand in CHF</label><input type="number" min="0" step=".01" id="savingInput" value="${data.savings}"></div><div class="actions"><button id="cancel">Abbrechen</button><button class="save" id="saveSaving">Speichern</button></div>`);$("cancel").onclick=closeModal;$("saveSaving").onclick=()=>{data.savings=Math.max(0,Number($("savingInput").value)||0);closeModal();save()}};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===b.dataset.view));render()});
+function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="budgetplanung-sicherung.json";a.click();URL.revokeObjectURL(url)}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.accounts||!Array.isArray(d.tx))throw Error();data=d;save();alert("Sicherung wiederhergestellt.")}catch{alert("Die Datei konnte nicht gelesen werden.")}};r.readAsText(f)}
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=budget-v6").catch(()=>{});
+render();
+</script>
+</body></html>
