@@ -14,7 +14,7 @@
 <style>
 :root{--paper:#f8eee2;--card:#fff8ef;--ink:#342b25;--muted:#81766d;--line:#c9b8a4;--sage:#81977d;--sage-dark:#687f65;--sage-pale:#e9eee2;--rust:#b65a3e;--pale:#eee0d0}
 *{box-sizing:border-box}html{min-height:100%;background:var(--paper)}body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-weight:400}
-.app{width:100%;max-width:700px;margin:auto;min-height:100vh;padding:env(safe-area-inset-top) 14px calc(94px + env(safe-area-inset-bottom));background-image:radial-gradient(#bba88d20 .65px,transparent .65px);background-size:7px 7px}
+.app{width:100%;max-width:700px;margin:auto;min-height:100vh;padding:env(safe-area-inset-top) 14px calc(180px + env(safe-area-inset-bottom));background-image:radial-gradient(#bba88d20 .65px,transparent .65px);background-size:7px 7px}
 header.hero{height:auto;aspect-ratio:2.90/1;position:relative;margin:0 -2px 7px;overflow:hidden;border-radius:0;background:transparent}
 header.hero img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 .month{display:flex;align-items:center;justify-content:center;gap:16px;margin:0 0 12px}.month button{width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:var(--card);font-size:21px;color:var(--ink)}.month strong{min-width:145px;text-align:center;font-size:17px;font-weight:600}
@@ -153,7 +153,7 @@ $("editSavings").onclick=()=>{openModal("Sparkonto",`<div class="field"><label>A
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===b.dataset.view));render()});
 function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="budgetplanung-sicherung.json";a.click();URL.revokeObjectURL(url)}
 function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.accounts||!Array.isArray(d.tx))throw Error();data=d;save();alert("Sicherung wiederhergestellt.")}catch{alert("Die Datei konnte nicht gelesen werden.")}};r.readAsText(f)}
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=budget-v6").catch(()=>{});
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=budget-v7").catch(()=>{});
 render();
 </script>
 </body></html>
