@@ -1,4 +1,4 @@
-const CACHE = 'budgetplanung-v14';
+const CACHE = 'budgetplanung-v15';
 const APP_FILES = ['./', './index.html', './manifest.webmanifest', './header-art.png', './icon.png'];
 self.addEventListener('install', event => {
   event.waitUntil((async () => {

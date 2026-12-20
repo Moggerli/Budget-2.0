@@ -73,6 +73,15 @@ nav button{border:0;background:none;color:#776d63;font-size:10px;display:flex;fl
   #home .card{padding-bottom:4px}
   #home .savings{margin-top:7px;min-height:56px;padding:7px 11px}
 }
+/* Roomier month selector: use the available vertical space without enlarging the budget cards. */
+@media (max-width:700px){
+  header.hero{aspect-ratio:3.0/1;margin-bottom:12px}
+  .month{gap:12px;margin:0 0 19px;min-height:48px}
+  .month button{width:42px;height:42px;font-size:23px;flex:0 0 42px}
+  .month strong{min-width:0;flex:1;max-width:250px;padding:10px 12px;border-radius:28px;background:var(--sage-pale);font-size:18px;line-height:1.25}
+}
+@media(max-width:350px){.month strong{font-size:15px;padding:9px 7px}.month{gap:8px}}
+
 @media (max-width:390px){
   #home .donut{width:100px;height:100px}
   #home .catrow{padding-top:2px;padding-bottom:2px}
