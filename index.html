@@ -102,7 +102,7 @@ nav button{border:0;background:none;color:#776d63;font-size:10px;display:flex;fl
 <script>
 const defaults={
  Familie:{budget:2500,cats:["Lebensmittel","Haushalt","Kinder","Katze","Freizeit","Sonstiges"],icons:["basket","bottle","child","cat","star","dots"],tone:"#81977d"},
- Ich:{budget:1000,cats:["Essen","Kosmetik","Kleidung","Freizeit","Sonstiges","Krankenkassenprämie"],icons:["basket","bottle","hanger","star","dots","stethoscope"],tone:"#81977d"}
+ Ich:{budget:1000,cats:["Essen","Kosmetik","Kleidung","Freizeit","Krankenkassenprämie","Sonstiges"],icons:["basket","bottle","hanger","star","stethoscope","dots"],tone:"#81977d"}
 };
 const key="budgetplanung-v1";
 let data=JSON.parse(localStorage.getItem(key)||"null")||{accounts:structuredClone(defaults),savings:0,tx:[],settings:{healthPremium:0,monthlySavingsTransfer:200}};
@@ -111,7 +111,7 @@ data.settings=data.settings||{};
 if(data.settings.healthPremium==null)data.settings.healthPremium=0;
 if(data.settings.monthlySavingsTransfer==null)data.settings.monthlySavingsTransfer=200;
 if(data.accounts?.Familie && !data.accounts.Familie.cats.includes("Katze"))data.accounts.Familie.cats.splice(Math.max(0,data.accounts.Familie.cats.indexOf("Kinder")+1),0,"Katze");
-if(data.accounts?.Ich){data.accounts.Ich.cats=data.accounts.Ich.cats.filter(c=>c!=="Krankenkassenprämie");data.accounts.Ich.cats.push("Krankenkassenprämie")}
+if(data.accounts?.Ich){data.accounts.Ich.cats=data.accounts.Ich.cats.filter(c=>c!=="Krankenkassenprämie");const son=data.accounts.Ich.cats.indexOf("Sonstiges");data.accounts.Ich.cats.splice(son>=0?son:data.accounts.Ich.cats.length,0,"Krankenkassenprämie")}
 let shown=new Date();shown.setDate(1);let activeAccount="Familie",activeCategory="Lebensmittel",statsAccount="Familie";
 const $=id=>document.getElementById(id);
 const money=n=>"CHF "+Number(n||0).toLocaleString("de-CH",{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/\.00$/,".–");
@@ -238,9 +238,9 @@ $("prev").onclick=()=>{shown.setMonth(shown.getMonth()-1);render()};$("next").on
 $("editSavings").onclick=()=>{openModal("Mein Sparen",`<div class="field"><label>Aktueller Kontostand in CHF</label><input type="number" min="0" step=".01" id="savingInput" value="${data.savings}"></div><div class="actions"><button id="cancel">Abbrechen</button><button class="save" id="saveSaving">Speichern</button></div>`);$("cancel").onclick=closeModal;$("saveSaving").onclick=()=>{data.savings=Math.max(0,Number($("savingInput").value)||0);closeModal();save()}};
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===b.dataset.view));render()});
 function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="budgetplanung-sicherung.json";a.click();URL.revokeObjectURL(url)}
-function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.accounts||!Array.isArray(d.tx))throw Error();data=d;data.settings=data.settings||{};if(data.settings.healthPremium==null)data.settings.healthPremium=0;if(data.settings.monthlySavingsTransfer==null)data.settings.monthlySavingsTransfer=200;if(data.accounts?.Familie&&!data.accounts.Familie.cats.includes("Katze"))data.accounts.Familie.cats.splice(Math.max(0,data.accounts.Familie.cats.indexOf("Kinder")+1),0,"Katze");if(data.accounts?.Ich){data.accounts.Ich.cats=data.accounts.Ich.cats.filter(c=>c!=="Krankenkassenprämie");data.accounts.Ich.cats.push("Krankenkassenprämie")}syncHealthPremium();syncAutomaticSavingsTransfer();save();alert("Sicherung wiederhergestellt.")}catch{alert("Die Datei konnte nicht gelesen werden.")}};r.readAsText(f)}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.accounts||!Array.isArray(d.tx))throw Error();data=d;data.settings=data.settings||{};if(data.settings.healthPremium==null)data.settings.healthPremium=0;if(data.settings.monthlySavingsTransfer==null)data.settings.monthlySavingsTransfer=200;if(data.accounts?.Familie&&!data.accounts.Familie.cats.includes("Katze"))data.accounts.Familie.cats.splice(Math.max(0,data.accounts.Familie.cats.indexOf("Kinder")+1),0,"Katze");if(data.accounts?.Ich){data.accounts.Ich.cats=data.accounts.Ich.cats.filter(c=>c!=="Krankenkassenprämie");const son=data.accounts.Ich.cats.indexOf("Sonstiges");data.accounts.Ich.cats.splice(son>=0?son:data.accounts.Ich.cats.length,0,"Krankenkassenprämie")}syncHealthPremium();syncAutomaticSavingsTransfer();save();alert("Sicherung wiederhergestellt.")}catch{alert("Die Datei konnte nicht gelesen werden.")}};r.readAsText(f)}
 syncHealthPremium();syncAutomaticSavingsTransfer();localStorage.setItem(key,JSON.stringify(data));
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=budget-v14").catch(()=>{});
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=budget-v15").catch(()=>{});
 render();
 </script>
 </body></html>
