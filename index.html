@@ -15,13 +15,11 @@
 :root{--paper:#f8eee2;--card:#fff8ef;--ink:#342b25;--muted:#81766d;--line:#c9b8a4;--sage:#81977d;--sage-dark:#687f65;--sage-pale:#e9eee2;--rust:#b65a3e;--pale:#eee0d0}
 *{box-sizing:border-box}html{min-height:100%;background:var(--paper)}body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-weight:400}
 .app{width:100%;max-width:700px;margin:auto;min-height:100vh;padding:env(safe-area-inset-top) 14px calc(94px + env(safe-area-inset-bottom));background-image:radial-gradient(#bba88d20 .65px,transparent .65px);background-size:7px 7px}
-header.hero{height:auto;aspect-ratio:3.05/1;position:relative;margin:0 -2px 7px;overflow:hidden;border-radius:0 0 16px 16px;background:#f4e6d5}
+header.hero{height:auto;aspect-ratio:2.90/1;position:relative;margin:0 -2px 7px;overflow:hidden;border-radius:0;background:transparent}
 header.hero img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
-header.hero h1{position:absolute;left:6.5%;top:15%;margin:0;color:#34271f;font-family:"Apple Chancery","Snell Roundhand","Brush Script MT",cursive;font-size:clamp(42px,11.5vw,54px);font-style:italic;font-weight:600;line-height:1;letter-spacing:-1.2px;white-space:nowrap;text-shadow:0 1px 0 #fff8}
-header.hero h1:after{content:"";display:block;width:78%;height:3px;border-radius:50%;background:#81977d;transform:rotate(-6deg);margin:3px auto 0}
 .month{display:flex;align-items:center;justify-content:center;gap:16px;margin:0 0 12px}.month button{width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:var(--card);font-size:21px;color:var(--ink)}.month strong{min-width:145px;text-align:center;font-size:17px;font-weight:600}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card,.savings,.panel{background:linear-gradient(145deg,#fff9f0f2,#f8ecdfed);border:1.2px solid var(--line);border-radius:20px;box-shadow:0 2px 7px #6e523012,inset 0 0 0 1px #fff9}.card{padding:0 7px 7px;min-width:0;overflow:hidden}
-.card h2,.slabel-script{font-family:"Snell Roundhand","Apple Chancery","Brush Script MT",cursive;font-weight:500;color:#40352e}.card h2{text-align:center;font-size:clamp(25px,6.8vw,31px);line-height:1.16;margin:0 -8px 5px;padding:6px 2px 4px;background:var(--sage-pale);border-radius:19px 19px 10px 10px}
+.card h2,.slabel-script{font-family:"Didot","Bodoni 72","Times New Roman",serif;font-weight:400;color:#342b25;letter-spacing:.035em;text-transform:uppercase}.card h2{text-align:center;font-size:clamp(22px,6.1vw,28px);line-height:1.16;margin:0 -8px 5px;padding:6px 2px 4px;background:var(--sage-pale);border-radius:19px 19px 10px 10px}
 .donut{width:clamp(112px,33vw,132px);height:clamp(112px,33vw,132px);border-radius:50%;margin:7px auto 4px;background:conic-gradient(var(--sage) calc((100 - var(--pct))*1%),#e8e4d8 0);display:grid;place-items:center;position:relative}
 .donut:before{content:"";position:absolute;inset:12px;background:var(--card);border-radius:50%}.donut .inside{z-index:1;text-align:center;display:grid;gap:3px;max-width:100%;padding:0 4px}.donut .inside small{font-size:clamp(11px,3vw,13px);color:var(--muted)}.donut .inside strong{font-size:clamp(19px,5.2vw,25px);font-weight:650;white-space:nowrap;letter-spacing:-.5px}
 .total{text-align:center;font-size:13px;white-space:nowrap;margin:0 0 8px;display:grid;gap:1px}.total small{font-size:12px;color:var(--muted)}.total strong{font-size:21px;font-weight:600;color:var(--sage-dark)}
@@ -39,7 +37,7 @@ nav button{border:0;background:none;color:#776d63;font-size:10px;display:flex;fl
 </head>
 <body>
 <div class="app">
-<header class="hero"><img src="header-art.png" alt="Budget mit schwarzer Katze"><h1>Budget</h1></header>
+<header class="hero"><img src="header-art.png" alt="Budget mit schwarzer Katze"></header>
 <div class="month"><button id="prev">‹</button><strong id="monthLabel"></strong><button id="next">›</button></div>
 <section id="home" class="view active">
 <div class="grid" id="accounts"></div>
