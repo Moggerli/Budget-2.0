@@ -112,8 +112,8 @@ nav button{border:0;background:none;color:#776d63;font-size:10px;display:flex;fl
 <div class="modalback" id="modal"><div class="modal"><div class="mhead"><h2 id="modalTitle">Buchung erfassen</h2><button class="close" id="close">×</button></div><div id="modalBody"></div></div></div>
 <script>
 const defaults={
- Familie:{budget:2500,cats:["Lebensmittel","Haushalt","Kinder","Katze","Freizeit","Übertrag Sparen","Sonstiges"],icons:["basket","bottle","child","cat","star","dots"],tone:"#81977d"},
- Ich:{budget:1000,cats:["Essen","Kosmetik","Kleidung","Freizeit","Krankenkassenprämie","Übertrag Sparen","Sonstiges"],icons:["basket","bottle","hanger","star","stethoscope","dots"],tone:"#81977d"}
+ Familie:{budget:2500,cats:["Lebensmittel","Haushalt","Kinder","Katze","Freizeit","Sonstiges","Übertrag Sparen"],icons:["basket","bottle","child","cat","star","dots"],tone:"#81977d"},
+ Ich:{budget:1000,cats:["Essen","Kosmetik","Kleidung","Freizeit","Krankenkassenprämie","Sonstiges","Übertrag Sparen"],icons:["basket","bottle","hanger","star","stethoscope","dots"],tone:"#81977d"}
 };
 const key="budgetplanung-v1";
 let data=JSON.parse(localStorage.getItem(key)||"null")||{accounts:structuredClone(defaults),savings:0,tx:[],settings:{healthPremium:0,monthlySavingsTransfer:200}};
@@ -122,7 +122,10 @@ data.settings=data.settings||{};
 if(data.settings.healthPremium==null)data.settings.healthPremium=0;
 if(data.settings.monthlySavingsTransfer==null)data.settings.monthlySavingsTransfer=200;
 if(data.accounts?.Familie && !data.accounts.Familie.cats.includes("Katze"))data.accounts.Familie.cats.splice(Math.max(0,data.accounts.Familie.cats.indexOf("Kinder")+1),0,"Katze");
-for(const a of Object.values(data.accounts||{})){if(!a.cats.includes("Übertrag Sparen"))a.cats.splice(Math.max(0,a.cats.indexOf("Sonstiges")),0,"Übertrag Sparen");}
+for(const a of Object.values(data.accounts||{})){
+ a.cats=a.cats.filter(c=>c!=="Übertrag Sparen");
+ a.cats.push("Übertrag Sparen");
+}
 if(data.accounts?.Ich){data.accounts.Ich.cats=data.accounts.Ich.cats.filter(c=>c!=="Krankenkassenprämie");const son=data.accounts.Ich.cats.indexOf("Sonstiges");data.accounts.Ich.cats.splice(son>=0?son:data.accounts.Ich.cats.length,0,"Krankenkassenprämie")}
 // One-time transition: December 2026 fixed starting budgets become the actual split salary received on 21 December.
 if(!data.settings.salaryMigrationDone){
@@ -143,9 +146,10 @@ function categoryIcon(category){
  star:'<path d="m12 2.8 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9L12 2.8Z"/>',
  cat:'<path d="M5 10 4 5l5 2 3-3 3 3 5-2-1 5"/><path d="M4 11c0-2 3-3 8-3s8 1 8 3v5a4 4 0 0 1-4 4h-1l-3-2-3 2H8a4 4 0 0 1-4-4z"/><path d="M8 13h.1m7.8 0h.1M9 16c2 1.5 4 1.5 6 0"/>',
  stethoscope:'<path d="M6 3v6a4 4 0 0 0 8 0V3M4 3h4m4 0h4"/><path d="M10 13v2a5 5 0 0 0 10 0v-1"/><circle cx="20" cy="11" r="2"/>',
+ coins:'<ellipse cx="8" cy="7" rx="5" ry="2.5"/><path d="M3 7v4c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V7M3 11v4c0 1.4 2.2 2.5 5 2.5 1.1 0 2.1-.2 2.9-.6"/><ellipse cx="17" cy="15" rx="4" ry="2"/><path d="M13 15v3c0 1.1 1.8 2 4 2s4-.9 4-2v-3"/>',
  dots:'<circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/>'
  };
- const key=/Lebensmittel|Essen/i.test(category)?'basket':/Haushalt|Kosmetik/i.test(category)?'bottle':/Kinder/i.test(category)?'child':/Kleidung/i.test(category)?'hanger':/Freizeit/i.test(category)?'star':/Krankenkasse/i.test(category)?'stethoscope':/Katze/i.test(category)?'cat':'dots';
+ const key=/Lebensmittel|Essen/i.test(category)?'basket':/Haushalt|Kosmetik/i.test(category)?'bottle':/Kinder/i.test(category)?'child':/Kleidung/i.test(category)?'hanger':/Freizeit/i.test(category)?'star':/Krankenkasse/i.test(category)?'stethoscope':/Katze/i.test(category)?'cat':/Übertrag Sparen/i.test(category)?'coins':'dots';
  return `<svg viewBox="0 0 24 24" aria-hidden="true" ${common}>${paths[key]}</svg>`;
 }
 const ym=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
@@ -176,8 +180,10 @@ function syncMonthlyAutomation(){
 
 function save(){localStorage.setItem(key,JSON.stringify(data));render()}
 function syncHealthPremium(month=ym(new Date())){
- const amount=Math.max(0,Number(data.settings?.healthPremium)||0);
  const id="health-premium-"+month;
+ // December 2026 is a one-off transition month: skip the premium so it is not charged again on 1 January.
+ if(month==="2026-12"){data.tx=data.tx.filter(t=>t.id!==id);return}
+ const amount=Math.max(0,Number(data.settings?.healthPremium)||0);
  const existing=data.tx.find(t=>t.id===id);
  if(amount>0){
   const record={id,type:"expense",account:"Ich",category:"Krankenkassenprämie",amount,title:"Krankenkassenprämie (automatisch)",date:month+"-01",month,automatic:"health-premium"};
@@ -288,7 +294,10 @@ $("prev").onclick=()=>{shown.setMonth(shown.getMonth()-1);render()};$("next").on
 $("editSavings").onclick=()=>{openModal("Mein Sparen",`<div class="field"><label>Aktueller Kontostand in CHF</label><input type="number" min="0" step=".01" id="savingInput" value="${data.savings}"></div><div class="actions"><button id="cancel">Abbrechen</button><button class="save" id="saveSaving">Speichern</button></div>`);$("cancel").onclick=closeModal;$("saveSaving").onclick=()=>{data.savings=Math.max(0,Number($("savingInput").value)||0);closeModal();save()}};
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===b.dataset.view));render()});
 function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="budgetplanung-sicherung.json";a.click();URL.revokeObjectURL(url)}
-function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.accounts||!Array.isArray(d.tx))throw Error();data=d;data.settings=data.settings||{};if(data.settings.healthPremium==null)data.settings.healthPremium=0;if(data.settings.monthlySavingsTransfer==null)data.settings.monthlySavingsTransfer=200;if(data.accounts?.Familie&&!data.accounts.Familie.cats.includes("Katze"))data.accounts.Familie.cats.splice(Math.max(0,data.accounts.Familie.cats.indexOf("Kinder")+1),0,"Katze");for(const a of Object.values(data.accounts||{})){if(!a.cats.includes("Übertrag Sparen"))a.cats.splice(Math.max(0,a.cats.indexOf("Sonstiges")),0,"Übertrag Sparen");}if(data.accounts?.Ich){data.accounts.Ich.cats=data.accounts.Ich.cats.filter(c=>c!=="Krankenkassenprämie");const son=data.accounts.Ich.cats.indexOf("Sonstiges");data.accounts.Ich.cats.splice(son>=0?son:data.accounts.Ich.cats.length,0,"Krankenkassenprämie")}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.accounts||!Array.isArray(d.tx))throw Error();data=d;data.settings=data.settings||{};if(data.settings.healthPremium==null)data.settings.healthPremium=0;if(data.settings.monthlySavingsTransfer==null)data.settings.monthlySavingsTransfer=200;if(data.accounts?.Familie&&!data.accounts.Familie.cats.includes("Katze"))data.accounts.Familie.cats.splice(Math.max(0,data.accounts.Familie.cats.indexOf("Kinder")+1),0,"Katze");for(const a of Object.values(data.accounts||{})){
+ a.cats=a.cats.filter(c=>c!=="Übertrag Sparen");
+ a.cats.push("Übertrag Sparen");
+}if(data.accounts?.Ich){data.accounts.Ich.cats=data.accounts.Ich.cats.filter(c=>c!=="Krankenkassenprämie");const son=data.accounts.Ich.cats.indexOf("Sonstiges");data.accounts.Ich.cats.splice(son>=0?son:data.accounts.Ich.cats.length,0,"Krankenkassenprämie")}
 // One-time transition: December 2026 fixed starting budgets become the actual split salary received on 21 December.
 if(!data.settings.salaryMigrationDone){
  for(const [account,amount] of [["Familie",2547],["Ich",1250]]){const id="salary-2026-12-"+account;if(!data.tx.some(t=>t.id===id))data.tx.push({id,type:"income",account,category:"Lohn",amount,title:"Lohn Dezember (Ausnahme)",date:"2026-12-21",month:"2026-12",automatic:"salary-transition"});}
